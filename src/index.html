@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS Grid auto-fill 响应式网格布局文档</title>
+  <style>
+    /* ========== 文档基础样式 ========== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      color: #1a1a2e;
+      background: #f0f2f5;
+      padding: 2rem 1rem;
+    }
+
+    .doc-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin: 2rem 0 0.8rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid #4361ee;
+      color: #4361ee;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin: 1.2rem 0 0.5rem;
+    }
+
+    p, li {
+      margin-bottom: 0.6rem;
+      color: #333;
+    }
+
+    ul { padding-left: 1.5rem; }
+
+    code {
+      background: #e8eaf6;
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: #283593;
+    }
+
+    pre {
+      background: #1a1a2e;
+      color: #e0e0e0;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 0.8rem 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .note {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 0.8rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+
+    .note strong { color: #856404; }
+
+    /* ========== 交互式演示区域 ========== */
+    .demo-section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .demo-label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ========== 核心：auto-fill 网格布局 ========== */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #4361ee, #3a0ca3);
+      color: #fff;
+      border-radius: 8px;
+      padding: 1.2rem;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card .card-num {
+      font-size: 1.8rem;
+      margin-bottom: 0.3rem;
+    }
+
+    /* ========== 可调宽度演示 ========== */
+    .resizable-wrapper {
+      resize: horizontal;
+      overflow: hidden;
+      border: 2px dashed #4361ee;
+      border-radius: 8px;
+      padding: 16px;
+      min-width: 200px;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .width-indicator {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #888;
+      margin-top: 0.5rem;
+    }
+
+    /* ========== 对比演示容器 ========== */
+    .fixed-width-demo {
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      padding: 16px;
+      margin: 0.5rem 0;
+    }
+
+    .fixed-width-demo.wide  { width: 100%; }
+    .fixed-width-demo.mid   { width: 500px; max-width: 100%; }
+    .fixed-width-demo.narrow { width: 280px; max-width: 100%; }
+  </style>
+</head>
+<body>
+<div class="doc-container">
+
+  <h1>CSS Grid <code>auto-fill</code> 响应式网格布局</h1>
+  <p>使用文档 &mdash; 快速掌握自动填充式网格的核心用法</p>
+
+  <!-- ===================== 1. 核心语法 ===================== -->
+  <h2>1. 核心语法</h2>
+
+  <pre><code>.grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}</code></pre>
+
+  <h3>逐段拆解</h3>
+  <ul>
+    <li><code>display: grid</code> &mdash; 将容器声明为 Grid 布局上下文。</li>
+    <li><code>repeat(auto-fill, ...)</code> &mdash; 让浏览器根据可用空间自动计算能放下多少列；空间够就多放，不够就少放。</li>
+    <li><code>minmax(200px, 1fr)</code> &mdash; 每列最小 <strong>200px</strong>，最大可伸展到 <strong>1fr</strong>（均分剩余空间）。</li>
+    <li><code>gap: 16px</code> &mdash; 行列间距统一为 16px。</li>
+  </ul>
+
+  <!-- ===================== 2. 工作原理 ===================== -->
+  <h2>2. 自动换行原理</h2>
+
+  <p>浏览器按以下步骤决定每行能放多少张卡片：</p>
+  <ol>
+    <li>读取容器当前宽度（content-box 宽度）。</li>
+    <li>用 <code>minmax</code> 中的最小值 <strong>200px</strong> 和 <code>gap</code> 值来计算一行最多能容纳几列：<br>
+      <code>列数 = floor((容器宽度 + gap) / (200px + gap))</code></li>
+    <li>多余的卡片自动流入下一行 —— 这就是"自动换行"。</li>
+    <li>当同一行有剩余空间时，<code>1fr</code> 会让各列等比拉伸，填满容器。</li>
+  </ol>
+
+  <div class="note">
+    <strong>关键点：</strong>不需要编写任何媒体查询（<code>@media</code>），布局会纯粹基于容器宽度自动响应。
+  </div>
+
+  <!-- ===================== 3. 实时演示 ===================== -->
+  <h2>3. 交互式演示</h2>
+  <p>拖动右下角的手柄调整容器宽度，观察卡片如何自动重排。</p>
+
+  <div class="demo-section">
+    <div class="demo-label">可拖动调整宽度的容器</div>
+    <div class="resizable-wrapper" id="resizable">
+      <div class="grid-container">
+        <div class="card"><span class="card-num">1</span>Card</div>
+        <div class="card"><span class="card-num">2</span>Card</div>
+        <div class="card"><span class="card-num">3</span>Card</div>
+        <div class="card"><span class="card-num">4</span>Card</div>
+        <div class="card"><span class="card-num">5</span>Card</div>
+        <div class="card"><span class="card-num">6</span>Card</div>
+      </div>
+    </div>
+    <div class="width-indicator" id="widthIndicator">当前容器宽度：--</div>
+  </div>
+
+  <!-- ===================== 4. 不同宽度对比 ===================== -->
+  <h2>4. 不同容器宽度对比</h2>
+
+  <h3>4.1 宽容器（100%）— 一行多列</h3>
+  <div class="demo-section">
+    <div class="fixed-width-demo wide">
+      <div class="grid-container">
+        <div class="card"><span class="card-num">1</span>Card</div>
+        <div class="card"><span class="card-num">2</span>Card</div>
+        <div class="card"><span class="card-num">3</span>Card</div>
+        <div class="card"><span class="card-num">4</span>Card</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>4.2 中等容器（500px）— 自动减少列数</h3>
+  <div class="demo-section">
+    <div class="fixed-width-demo mid">
+      <div class="grid-container">
+        <div class="card"><span class="card-num">1</span>Card</div>
+        <div class="card"><span class="card-num">2</span>Card</div>
+        <div class="card"><span class="card-num">3</span>Card</div>
+        <div class="card"><span class="card-num">4</span>Card</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>4.3 窄容器（280px）— 退化为单列</h3>
+  <div class="demo-section">
+    <div class="fixed-width-demo narrow">
+      <div class="grid-container">
+        <div class="card"><span class="card-num">1</span>Card</div>
+        <div class="card"><span class="card-num">2</span>Card</div>
+        <div class="card"><span class="card-num">3</span>Card</div>
+        <div class="card"><span class="card-num">4</span>Card</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 5. auto-fill vs auto-fit ===================== -->
+  <h2>5. <code>auto-fill</code> vs <code>auto-fit</code></h2>
+
+  <p>当卡片数量少于可容纳列数时，两者行为不同：</p>
+  <ul>
+    <li><code>auto-fill</code> — 保留空列轨道，卡片不会拉伸占满整行。</li>
+    <li><code>auto-fit</code> — 折叠空列轨道，卡片拉伸填满剩余空间。</li>
+  </ul>
+
+  <div class="demo-section">
+    <div class="demo-label">auto-fill（2 张卡片，注意右侧空间未被占满）</div>
+    <div class="fixed-width-demo wide">
+      <div class="grid-container" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+        <div class="card"><span class="card-num">1</span>Card</div>
+        <div class="card"><span class="card-num">2</span>Card</div>
+      </div>
+    </div>
+
+    <div class="demo-label" style="margin-top: 1rem;">auto-fit（2 张卡片，卡片拉伸占满整行）</div>
+    <div class="fixed-width-demo wide">
+      <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="card" style="background: linear-gradient(135deg, #f72585, #b5179e);"><span class="card-num">1</span>Card</div>
+        <div class="card" style="background: linear-gradient(135deg, #f72585, #b5179e);"><span class="card-num">2</span>Card</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 6. 最佳实践 ===================== -->
+  <h2>6. 最佳实践</h2>
+  <ul>
+    <li>根据内容选择合适的 <code>minmax</code> 最小值（常见：150px ~ 300px）。</li>
+    <li>使用 <code>gap</code> 代替卡片的 <code>margin</code>，避免间距叠加问题。</li>
+    <li>若希望少量卡片也能铺满整行，请使用 <code>auto-fit</code> 替代 <code>auto-fill</code>。</li>
+    <li>配合 <code>min-height</code> 保证卡片在内容少时不会塌缩。</li>
+  </ul>
+
+  <!-- ===================== 7. 注意事项 ===================== -->
+  <h2>7. 注意事项</h2>
+  <div class="note">
+    <strong>未覆盖的场景：</strong>本文档未说明当网格容器内没有任何子元素（即空容器状态）时的显示行为。空容器在不同浏览器中可能表现为零高度折叠或保留 <code>padding</code>/<code>min-height</code> 设定的高度，具体取决于容器自身的样式声明。
+  </div>
+
+  <!-- ===================== 8. 浏览器兼容性 ===================== -->
+  <h2>8. 浏览器兼容性</h2>
+  <p><code>repeat(auto-fill, minmax())</code> 在所有现代浏览器中均受支持（Chrome 57+、Firefox 52+、Safari 10.1+、Edge 16+）。</p>
+
+</div>
+
+<script>
+  // 实时显示可调容器的宽度
+  const resizable = document.getElementById('resizable');
+  const indicator = document.getElementById('widthIndicator');
+
+  function updateWidth() {
+    indicator.textContent = '当前容器宽度：' + resizable.offsetWidth + 'px';
+  }
+
+  updateWidth();
+
+  const observer = new ResizeObserver(updateWidth);
+  observer.observe(resizable);
+</script>
+</body>
+</html>
