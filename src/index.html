@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS Grid auto-fill 响应式网格布局使用文档</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #f5f7fa;
+      padding: 40px 20px;
+    }
+
+    .doc-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      color: #1a1a2e;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #666;
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin: 32px 0 12px;
+      color: #16213e;
+      border-left: 4px solid #4361ee;
+      padding-left: 12px;
+    }
+
+    p {
+      margin-bottom: 12px;
+      color: #444;
+    }
+
+    code {
+      background: #e8ecf1;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      font-family: "SF Mono", "Fira Code", Consolas, monospace;
+      color: #c7254e;
+    }
+
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 16px 0;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    pre .keyword { color: #cba6f7; }
+    pre .property { color: #89b4fa; }
+    pre .value { color: #a6e3a1; }
+    pre .comment { color: #6c7086; font-style: italic; }
+    pre .selector { color: #f9e2af; }
+    pre .punct { color: #9399b2; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid #dde1e7;
+    }
+
+    th {
+      background: #4361ee;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background: #f8f9fb;
+    }
+
+    .demo-section {
+      margin: 24px 0;
+    }
+
+    /* —— 核心演示：auto-fill 网格 —— */
+    .grid-demo {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      padding: 16px;
+      background: #f0f2f5;
+      border-radius: 8px;
+      border: 2px dashed #b0b8c8;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+      font-weight: 600;
+      color: #16213e;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+    }
+
+    .card:nth-child(1) { border-top: 3px solid #4361ee; }
+    .card:nth-child(2) { border-top: 3px solid #f72585; }
+    .card:nth-child(3) { border-top: 3px solid #4cc9f0; }
+    .card:nth-child(4) { border-top: 3px solid #7209b7; }
+    .card:nth-child(5) { border-top: 3px solid #f77f00; }
+    .card:nth-child(6) { border-top: 3px solid #06d6a0; }
+
+    .resize-hint {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #fff8e1;
+      border-left: 4px solid #f9a825;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #5d4037;
+    }
+
+    .breakpoint-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+    }
+
+    .breakpoint-list li {
+      padding: 6px 0;
+      padding-left: 24px;
+      position: relative;
+    }
+
+    .breakpoint-list li::before {
+      content: "→";
+      position: absolute;
+      left: 4px;
+      color: #4361ee;
+      font-weight: bold;
+    }
+
+    .note {
+      margin-top: 24px;
+      padding: 16px;
+      background: #eef1ff;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    .note strong {
+      color: #4361ee;
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-container">
+    <h1>CSS Grid auto-fill 响应式网格布局</h1>
+    <p class="subtitle">使用 <code>repeat(auto-fill, minmax(200px, 1fr))</code> 实现自适应卡片布局</p>
+
+    <!-- 1. 语法说明 -->
+    <h2>1. 核心语法</h2>
+    <pre><span class="selector">.grid-container</span> <span class="punct">{</span>
+  <span class="property">display</span><span class="punct">:</span> <span class="value">grid</span><span class="punct">;</span>
+  <span class="property">grid-template-columns</span><span class="punct">:</span> <span class="keyword">repeat</span>(<span class="keyword">auto-fill</span>, <span class="keyword">minmax</span>(<span class="value">200px</span>, <span class="value">1fr</span>))<span class="punct">;</span>
+  <span class="property">gap</span><span class="punct">:</span> <span class="value">16px</span><span class="punct">;</span>
+<span class="punct">}</span></pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>组成部分</th>
+          <th>含义</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>repeat()</code></td>
+          <td>CSS Grid 重复函数，用于批量生成列轨道</td>
+        </tr>
+        <tr>
+          <td><code>auto-fill</code></td>
+          <td>浏览器根据容器宽度自动计算可容纳的列数，尽可能多地填充列</td>
+        </tr>
+        <tr>
+          <td><code>minmax(200px, 1fr)</code></td>
+          <td>每列最小宽度 200px，最大按 <code>1fr</code> 等分剩余空间</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 2. 自动换行原理 -->
+    <h2>2. 自动换行原理</h2>
+    <p>
+      浏览器在每一行中计算能放下多少个 <strong>≥ 200px</strong> 的列。当容器宽度不足以再放入一列时，该行列数确定，多余卡片<strong>自动流入下一行</strong>。每列实际宽度会在 200px 的基础上均分剩余空间（<code>1fr</code>），因此列宽总是 ≥ 200px。
+    </p>
+
+    <ul class="breakpoint-list">
+      <li>容器 ≥ 1040px → 每行 5 列（5×200px + 4×16px gap = 1064px 近似）</li>
+      <li>容器 824–1039px → 每行 4 列</li>
+      <li>容器 608–823px → 每行 3 列</li>
+      <li>容器 416–607px → 每行 2 列</li>
+      <li>容器 200–415px → 每行 1 列</li>
+      <li>容器 &lt; 200px → 列宽被压缩至容器宽度（单列溢出）</li>
+    </ul>
+
+    <!-- 3. 在线演示 -->
+    <h2>3. 在线演示</h2>
+    <p>以下是一个实际运行的网格容器，包含 6 张卡片。<strong>请缩放浏览器窗口宽度</strong>，观察卡片如何自动换行：</p>
+
+    <div class="demo-section">
+      <div class="grid-demo">
+        <div class="card">卡片 1</div>
+        <div class="card">卡片 2</div>
+        <div class="card">卡片 3</div>
+        <div class="card">卡片 4</div>
+        <div class="card">卡片 5</div>
+        <div class="card">卡片 6</div>
+      </div>
+      <div class="resize-hint">
+        提示：拖动浏览器窗口边缘缩小宽度，可以看到卡片从 5 列逐步变为 1 列，始终自动换行。
+      </div>
+    </div>
+
+    <!-- 4. 完整代码示例 -->
+    <h2>4. 完整代码示例</h2>
+    <pre><span class="comment">&lt;!-- HTML 结构 --&gt;</span>
+<span class="punct">&lt;</span><span class="keyword">div</span> <span class="property">class</span>=<span class="value">"grid-container"</span><span class="punct">&gt;</span>
+  <span class="punct">&lt;</span><span class="keyword">div</span> <span class="property">class</span>=<span class="value">"card"</span><span class="punct">&gt;</span>内容 A<span class="punct">&lt;/</span><span class="keyword">div</span><span class="punct">&gt;</span>
+  <span class="punct">&lt;</span><span class="keyword">div</span> <span class="property">class</span>=<span class="value">"card"</span><span class="punct">&gt;</span>内容 B<span class="punct">&lt;/</span><span class="keyword">div</span><span class="punct">&gt;</span>
+  <span class="punct">&lt;</span><span class="keyword">div</span> <span class="property">class</span>=<span class="value">"card"</span><span class="punct">&gt;</span>内容 C<span class="punct">&lt;/</span><span class="keyword">div</span><span class="punct">&gt;</span>
+  <span class="punct">&lt;</span><span class="keyword">div</span> <span class="property">class</span>=<span class="value">"card"</span><span class="punct">&gt;</span>内容 D<span class="punct">&lt;/</span><span class="keyword">div</span><span class="punct">&gt;</span>
+<span class="punct">&lt;/</span><span class="keyword">div</span><span class="punct">&gt;</span></pre>
+
+    <pre><span class="comment">/* CSS 样式 */</span>
+<span class="selector">.grid-container</span> <span class="punct">{</span>
+  <span class="property">display</span><span class="punct">:</span> <span class="value">grid</span><span class="punct">;</span>
+  <span class="property">grid-template-columns</span><span class="punct">:</span> <span class="keyword">repeat</span>(<span class="keyword">auto-fill</span>, <span class="keyword">minmax</span>(<span class="value">200px</span>, <span class="value">1fr</span>))<span class="punct">;</span>
+  <span class="property">gap</span><span class="punct">:</span> <span class="value">16px</span><span class="punct">;</span>
+<span class="punct">}</span>
+
+<span class="selector">.card</span> <span class="punct">{</span>
+  <span class="property">background</span><span class="punct">:</span> <span class="value">#fff</span><span class="punct">;</span>
+  <span class="property">border-radius</span><span class="punct">:</span> <span class="value">8px</span><span class="punct">;</span>
+  <span class="property">padding</span><span class="punct">:</span> <span class="value">20px</span><span class="punct">;</span>
+  <span class="property">box-shadow</span><span class="punct">:</span> <span class="value">0 1px 6px rgba(0,0,0,0.1)</span><span class="punct">;</span>
+<span class="punct">}</span></pre>
+
+    <!-- 5. auto-fill 与 auto-fit 对比 -->
+    <h2>5. auto-fill 与 auto-fit 的区别</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>特性</th>
+          <th><code>auto-fill</code></th>
+          <th><code>auto-fit</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>空轨道处理</td>
+          <td>保留空轨道，列数由容器宽度决定</td>
+          <td>折叠空轨道，已有子项会拉伸填满整行</td>
+        </tr>
+        <tr>
+          <td>适用场景</td>
+          <td>需要固定列宽节奏、保持视觉一致性</td>
+          <td>少量子项时也希望铺满整行</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>提示：</strong>如果需要子项较少时也能拉伸填满整行，可将 <code>auto-fill</code> 替换为 <code>auto-fit</code>。
+    </div>
+  </div>
+</body>
+</html>
